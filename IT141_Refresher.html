@@ -1,0 +1,1101 @@
+<meta charset="utf-8">
+<title>IT141 Midterm Refresher – Modules 1–9 Deep Dive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/site.js" defer></script>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">IT141 · MIDTERM REFRESHER · MODULES 1–9</p>
+    <h1>Back From Break: The Concise Deep Dive</h1>
+    <p class="lede">Nine modules, one class period. For each topic: what it is, what it does, a picture to hang it on, the highlights that matter most, the misunderstandings that cost points, and a hook to remember it by. Nothing here is new. It's the first half of the course, boiled down to what you need to walk into the midterm confident.</p>
+    <div class="factrow">
+      <span class="fact"><b>Covers</b> Modules 1–9 (Sessions 1–7)</span>
+      <span class="fact"><b>Time</b> One class period</span>
+      <span class="fact"><b>Use it</b> Before the practice midterm and the midterm</span>
+    </div>
+  </div>
+</header>
+
+<nav class="index" data-pin="#patterns #quiz" aria-label="Section index">
+  <div class="wrap">
+    <a href="index.html" class="toc-link">↩ Contents</a>
+    <a href="#overview">How to Use This Page</a>
+    <a href="#m1">M1 · Basic Device Config</a>
+    <a href="#m2">M2 · Switching Concepts</a>
+    <a href="#m3">M3 · VLANs</a>
+    <a href="#m4">M4 · Inter-VLAN Routing</a>
+    <a href="#m5">M5 · STP</a>
+    <a href="#m6">M6 · EtherChannel &amp; Rapid PVST+</a>
+    <a href="#m7">M7 · DHCPv4</a>
+    <a href="#m8">M8 · SLAAC &amp; DHCPv6</a>
+    <a href="#m9">M9 · FHRP</a>
+    <a href="#frame">Follow One Frame</a>
+    <a href="#patterns">Patterns Across Modules</a>
+    <a href="#numbers">Numbers to Know</a>
+    <a href="#quiz">Warm-Up Quiz</a>
+    <a href="#flashcards">Flashcards</a>
+    <a href="#next">Where to Study Next</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-head">
+      <p class="kicker">Modules 1–9</p>
+      <h2>How to use this page</h2>
+      <p>Every module below follows the same pattern, so you always know where to look: <strong>what it is</strong>, an <strong>analogy</strong>, a <strong>diagram</strong>, the <strong>key highlights</strong>, the <strong>common misunderstandings</strong>, a way to <strong>remember it</strong>, and one <strong>cold-call question</strong>. Each module links back to its full session page.</p>
+    </div>
+    <div class="cold-open">
+      <p class="tag">Cold open · Local Dispatch, the Monday after break</p>
+      <p>The Rookie comes back to a quiet floor and a sticky note on the monitor: <em>Midterm soon.</em> The Surveyor is at the door with a coffee. "Nine modules," she says. "Walls, doors, a loop that never happened, corridors that used to be two hallways, an onboarding desk, a sign on the wall, a backup front door. You built every piece. Today you explain each one in a sentence, give me a picture for it, and tell me the mistake people make with it." The Rookie hesitates. "And if I can't?" "Then that's the one you study tonight."</p>
+    </div>
+    <div class="teach-note">
+      <span class="label">Pacing for one class period</span>
+      About 6–8 minutes per module (Modules 5 and 7 deserve the most), 5 minutes on <a href="#frame">Follow One Frame</a> and <a href="#patterns">Patterns</a>, and the last 10–15 minutes on the <a href="#quiz">Warm-Up Quiz</a>, projected, with the class voting before each click. Ask the cold-call question <em>before</em> opening its answer.
+    </div>
+  </section>
+
+  <!-- M1 -->
+  <section id="m1">
+    <div class="section-head">
+      <p class="kicker">Module 1 · Session 1</p>
+      <h2>Basic device configuration</h2>
+      <p><strong>What it is:</strong> the setup every switch and router needs before it's useful: how it boots, how you reach it to manage it, and how you lock that access down. <strong>What it does:</strong> gives a Layer 2 switch an address and a gateway so you can manage it from anywhere, and makes that management encrypted with SSH.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      A switch moves frames all day without an IP address, the way a mailroom sorts mail without a phone. The <strong>SVI</strong> is the mailroom's phone number, and the <strong>default gateway</strong> is its outside line: without it, only people in the same building can call. <strong>Telnet vs SSH</strong> is a postcard vs a sealed envelope: same message, but anyone handling a postcard can read the password.
+    </div>
+    <!--FIG:m1-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 176" style="max-width:520px" role="img" aria-label="Two chains. Switch boot: POST, boot loader, CPU init, flash init, load IOS. SSH in order: hostname, domain name, RSA keys, local user, vty lines, ip ssh version 2.">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<text x="4" y="16" text-anchor="start" font-size="10.5" fill="#2F4858" font-weight="600">SWITCH BOOT</text>
+<rect x="4" y="24" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="34.0" y="47.8" text-anchor="middle" font-size="10.5" font-weight="600">POST</text>
+<line x1="64" y1="44" x2="75" y2="44" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="76" y="24" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="106.0" y="41.0" text-anchor="middle" font-size="10.5" font-weight="600">Boot</text>
+<text x="106.0" y="54.5" text-anchor="middle" font-size="10.5">loader</text>
+<line x1="136" y1="44" x2="147" y2="44" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="148" y="24" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="178.0" y="41.0" text-anchor="middle" font-size="10.5" font-weight="600">CPU</text>
+<text x="178.0" y="54.5" text-anchor="middle" font-size="10.5">init</text>
+<line x1="208" y1="44" x2="219" y2="44" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="220" y="24" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="250.0" y="41.0" text-anchor="middle" font-size="10.5" font-weight="600">Flash</text>
+<text x="250.0" y="54.5" text-anchor="middle" font-size="10.5">init</text>
+<line x1="280" y1="44" x2="291" y2="44" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="292" y="24" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="322.0" y="41.0" text-anchor="middle" font-size="10.5" font-weight="600">Load</text>
+<text x="322.0" y="54.5" text-anchor="middle" font-size="10.5">IOS</text>
+<text x="4" y="98" text-anchor="start" font-size="10.5" fill="#3F6B4A" font-weight="600">SSH, IN ORDER</text>
+<rect x="4" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="29.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">host-</text>
+<text x="29.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">name</text>
+<line x1="54" y1="126" x2="62" y2="126" stroke="#3F6B4A" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="63" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="88.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">domain</text>
+<text x="88.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">name</text>
+<line x1="113" y1="126" x2="121" y2="126" stroke="#3F6B4A" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="122" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="147.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">RSA</text>
+<text x="147.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">keys</text>
+<line x1="172" y1="126" x2="180" y2="126" stroke="#3F6B4A" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="181" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="206.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">local</text>
+<text x="206.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">user</text>
+<line x1="231" y1="126" x2="239" y2="126" stroke="#3F6B4A" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="240" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="265.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">vty</text>
+<text x="265.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">lines</text>
+<line x1="290" y1="126" x2="298" y2="126" stroke="#3F6B4A" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="299" y="106" width="50" height="40" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="324.0" y="123.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">ip ssh</text>
+<text x="324.0" y="136.1" text-anchor="middle" font-size="10" fill="#3F6B4A">v2</text>
+<text x="180" y="168" text-anchor="middle" font-size="10">keys need a domain name · v2 needs the keys</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. Two orders worth knowing by heart. Each SSH step depends on the one before it: the key is named after hostname.domain, and version 2 needs a key to exist.</figcaption>
+    </figure>
+    <!--/FIG:m1-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Boot:</strong> POST → boot loader → CPU init → flash init → load IOS. <code>boot system</code> sets the BOOT variable; without it the switch loads the first executable in flash.</li>
+      <li><strong>Crash recovery:</strong> hold the Mode button while powering up to reach the <code>switch:</code> boot-loader prompt (<code>flash_init</code>, <code>dir flash:</code>, <code>boot</code>).</li>
+      <li><strong>A 2960 is Layer 2:</strong> its IP address goes on an SVI (<code>interface vlan 99</code>), never on a port, plus <code>ip default-gateway</code>.</li>
+      <li><strong>SSH:</strong> needs a <code>k9</code> (crypto) image, a key of 768 bits or more for v2, <code>login local</code> plus a username, and <code>transport input ssh</code>. Switch vty 0–15, router vty 0–4.</li>
+      <li><strong>Port problems:</strong> runts (too small), giants (too big), CRC errors (damaged), late collisions (the classic duplex mismatch). Auto-MDIX makes the cable type not matter.</li>
+      <li><strong>Verify:</strong> <code>show ip interface brief</code>, <code>show ip route</code> (C and L routes), and the filters <code>| include</code>, <code>| exclude</code>, <code>| begin</code>, <code>| section</code>.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>A switch needs an IP address to forward frames.</td><td>Only to be <em>managed</em>. Switching works with no IP at all.</td></tr>
+        <tr><td>An SVI that's <code>up</code>/<code>down</code> means I forgot <code>no shutdown</code>.</td><td><code>administratively down</code> = no shutdown missing. <code>up</code>/<code>down</code> = no active port carries that VLAN.</td></tr>
+        <tr><td><code>login</code> on the vty lines is enough for SSH.</td><td>SSH needs <code>login local</code> <em>and</em> a <code>username</code>. Plain <code>login</code> asks for a line password.</td></tr>
+        <tr><td>"Timed out" and "refused" mean the same thing.</td><td><strong>Refused:</strong> the device answered and said no. <strong>Timed out:</strong> no answer came back, often a missing default gateway.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>Boot:</strong> "<strong>P</strong>ilots <strong>B</strong>oard, <strong>C</strong>heck <strong>F</strong>uel, <strong>L</strong>aunch": POST, Boot loader, CPU, Flash, Load IOS. <strong>SSH:</strong> name it, domain it, key it, add a user, lock the lines, version 2. Each step needs the one before it.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Why won't the keys generate?</h3>
+      <p><code>crypto key generate rsa</code> answers <code>% Please define a domain-name first.</code> Why does a key care about a domain name?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p>The key is <strong>named after the device</strong>: <code>hostname.domain</code> (for example <code>S1.it141.example</code>). No domain, no name, no key. That's also why the hostname can't be left at the default.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session01.html">Full Session 1 page →</a></p>
+  </section>
+
+  <!-- M2 -->
+  <section id="m2">
+    <div class="section-head">
+      <p class="kicker">Module 2 · Session 1</p>
+      <h2>Switching concepts</h2>
+      <p><strong>What it is:</strong> how a switch decides where each frame goes, and what "collision domain" and "broadcast domain" mean. <strong>What it does:</strong> a switch learns which MAC address lives on which port, forwards frames only where they need to go, and floods what it doesn't know.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      A <strong>mailroom clerk</strong> on day one. Every letter that comes in has a return address: the clerk writes down which desk it came from (learning the <em>source</em> MAC). When a letter arrives for a desk the clerk already knows, it goes straight there. For an unknown desk, the clerk shouts it to the whole floor (flooding). A <strong>collision domain</strong> is a walkie-talkie channel where only one person can talk at a time; a <strong>broadcast domain</strong> is how far the PA system reaches.
+    </div>
+    <!--FIG:m2-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 240" style="max-width:520px" role="img" aria-label="A router joins two switches. Each switch and its PCs sit inside one red broadcast domain; the router separates the two. Each switch-to-PC link is its own small blue collision domain.">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="140" y="8" width="80" height="34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="180.0" y="22.0" text-anchor="middle" font-size="10.5" font-weight="600">R1</text>
+<text x="180.0" y="35.5" text-anchor="middle" font-size="10.5">router</text>
+<line x1="180" y1="42" x2="90" y2="84" stroke="currentColor" stroke-width="1.5"/>
+<rect x="10" y="72" width="160" height="128" rx="10" fill="#A23A2E" fill-opacity=".05" stroke="#A23A2E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="64" y="84" width="52" height="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90.0" y="100.8" text-anchor="middle" font-size="10.5" font-weight="600">S1</text>
+<line x1="90" y1="110" x2="40" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="65.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="24" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="40.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<line x1="90" y1="110" x2="90" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="90.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="74" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<line x1="90" y1="110" x2="140" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="115.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="124" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="140.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<line x1="180" y1="42" x2="270" y2="84" stroke="currentColor" stroke-width="1.5"/>
+<rect x="190" y="72" width="160" height="128" rx="10" fill="#A23A2E" fill-opacity=".05" stroke="#A23A2E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="244" y="84" width="52" height="26" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="270.0" y="100.8" text-anchor="middle" font-size="10.5" font-weight="600">S2</text>
+<line x1="270" y1="110" x2="220" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="245.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="204" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="220.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<line x1="270" y1="110" x2="270" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="270.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="254" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="270.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<line x1="270" y1="110" x2="320" y2="162" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="295.0" cy="136" rx="11" ry="20" fill="none" stroke="#2F4858" stroke-width="1.3" stroke-dasharray="3 2"/>
+<rect x="304" y="162" width="32" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="320.0" y="176.4" text-anchor="middle" font-size="9.5">PC</text>
+<text x="180" y="216" text-anchor="middle" font-size="10" fill="#A23A2E">red: one broadcast domain each · the router ends it</text>
+<text x="180" y="232" text-anchor="middle" font-size="10" fill="#2F4858">blue: one collision domain per switch port</text>
+        </g>
+      </svg>
+      <figcaption>Figure 2. Switches shrink collision domains to one port each. Only a router (or, from Module 3, a VLAN boundary) ends a broadcast domain.</figcaption>
+    </figure>
+    <!--/FIG:m2-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Learn from the source, forward by the destination.</strong> Unknown unicasts, broadcasts and multicasts are flooded out every port except the one they came in on.</li>
+      <li><strong>Store-and-forward</strong> receives the whole frame and checks the FCS, so damaged frames are dropped.</li>
+      <li><strong>Cut-through</strong> starts forwarding once it reads the destination MAC: faster, but it forwards damaged frames too. <strong>Fragment-free</strong> waits for the first 64 bytes, which filters out most collision fragments.</li>
+      <li><strong>Collision domains:</strong> every full-duplex switch port is its own, with no collisions at all.</li>
+      <li><strong>Broadcast domains:</strong> only a Layer 3 device ends one. Every switch you add makes it bigger.</li>
+      <li><strong>Less congestion:</strong> fast ports, fast internal switching, large frame buffers, high port density.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>Switches stop broadcasts.</td><td>Switches <em>flood</em> broadcasts. Routers (and, from Module 3, VLAN boundaries) stop them.</td></tr>
+        <tr><td>A switch learns from the destination address.</td><td>It learns from the <strong>source</strong>. The destination is only used to decide where to send.</td></tr>
+        <tr><td>Cut-through catches bad frames.</td><td>It doesn't wait long enough to see the FCS. Store-and-forward is the one that checks.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      "<strong>Learn from the sender, deliver to the receiver.</strong>" And: "<strong>Collisions stop at a switch port. Broadcasts stop at a router.</strong>"
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Count the domains</h3>
+      <p>In Figure 2: how many broadcast domains, and how many collision domains (counting only the switch-to-PC links)?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p><strong>Two broadcast domains</strong>, one on each side of the router. <strong>Six collision domains</strong>, one per switch port.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session01.html">Full Session 1 page →</a></p>
+  </section>
+
+  <!-- M3 -->
+  <section id="m3">
+    <div class="section-head">
+      <p class="kicker">Module 3 · Session 2</p>
+      <h2>VLANs and trunks</h2>
+      <p><strong>What it is:</strong> a VLAN is a logical group of ports that acts as its own broadcast domain, even on a shared switch. <strong>What it does:</strong> splits one network into separate segments for security, performance and management, and a trunk carries many VLANs across one link between switches.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      <strong>Walls in an open-plan office.</strong> Same floor, same wiring, but Front Desk no longer hears Logistics' announcements. A <strong>trunk</strong> is the elevator between floors: people from every department ride it together, each wearing a coloured badge (the 802.1Q tag) so they get off into the right department. The <strong>native VLAN</strong> is the one group that rides with <em>no</em> badge, so both floors must agree on who they are. <strong>DTP auto + auto</strong> is two shy people at a dance, each waiting to be asked.
+    </div>
+    <!--FIG:m3-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 220" style="max-width:520px" role="img" aria-label="S1 and S2 joined by an 802.1Q trunk. Frames on the trunk carry tag 10 or tag 30; native VLAN 900 crosses with no tag. Each switch has an access port in VLAN 10 and one in VLAN 30.">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="30" y="70" width="80" height="34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="70.0" y="91.0" text-anchor="middle" font-size="11" font-weight="600">S1</text>
+<rect x="250" y="70" width="80" height="34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="290.0" y="91.0" text-anchor="middle" font-size="11" font-weight="600">S2</text>
+<line x1="110" y1="87" x2="250" y2="87" stroke="currentColor" stroke-width="3"/>
+<text x="180" y="60" text-anchor="middle" font-size="10.5" font-weight="600">802.1Q trunk</text>
+<rect x="118" y="78" width="38" height="18" fill="#EDE8DD" stroke="#3F6B4A" stroke-width="1.4"/>
+<text x="137" y="91" text-anchor="middle" font-size="9" fill="#3F6B4A" font-weight="600">tag 10</text>
+<rect x="161" y="78" width="38" height="18" fill="#EDE8DD" stroke="#9A6A1F" stroke-width="1.4"/>
+<text x="180" y="91" text-anchor="middle" font-size="9" fill="#9A6A1F" font-weight="600">tag 30</text>
+<rect x="204" y="78" width="38" height="18" fill="#EDE8DD" stroke="currentColor" stroke-width="1.4"/>
+<text x="223" y="91" text-anchor="middle" font-size="9" font-weight="600">no tag</text>
+<text x="224" y="118" text-anchor="middle" font-size="9.5">native VLAN 900</text>
+<line x1="70" y1="104" x2="40" y2="150" stroke="#3F6B4A" stroke-width="2"/>
+<rect x="18" y="150" width="44" height="26" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="40.0" y="166.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3F6B4A">VLAN 10</text>
+<line x1="70" y1="104" x2="100" y2="150" stroke="#9A6A1F" stroke-width="2"/>
+<rect x="78" y="150" width="44" height="26" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="100.0" y="166.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9A6A1F">VLAN 30</text>
+<line x1="290" y1="104" x2="260" y2="150" stroke="#3F6B4A" stroke-width="2"/>
+<rect x="238" y="150" width="44" height="26" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="260.0" y="166.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3F6B4A">VLAN 10</text>
+<line x1="290" y1="104" x2="320" y2="150" stroke="#9A6A1F" stroke-width="2"/>
+<rect x="298" y="150" width="44" height="26" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="320.0" y="166.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9A6A1F">VLAN 30</text>
+<text x="180" y="196" text-anchor="middle" font-size="10">access ports: one VLAN, untagged · hosts never see a tag</text>
+<text x="180" y="212" text-anchor="middle" font-size="10" fill="#A23A2E">VLAN 10 and VLAN 30 never meet without a router</text>
+        </g>
+      </svg>
+      <figcaption>Figure 3. One cable, many VLANs. The trunk tags every frame with its VLAN, except the native VLAN, which crosses untagged and must match at both ends.</figcaption>
+    </figure>
+    <!--/FIG:m3-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>VLAN types:</strong> default (VLAN 1, where every port starts), data, native, management, voice.</li>
+      <li><strong>Ranges:</strong> normal 1–1005, stored in <code>vlan.dat</code> in flash; extended 1006–4094, stored in the running config.</li>
+      <li><strong>The 802.1Q tag:</strong> 4 bytes inserted after the source MAC: TPID <code>0x8100</code>, priority (3 bits), CFI (1 bit), VLAN ID (12 bits). The FCS is recalculated.</li>
+      <li><strong>Native VLAN:</strong> crosses the trunk untagged, must match at both ends, and is best set to an unused VLAN (ours: 900).</li>
+      <li><strong>Voice VLAN:</strong> the phone's port carries the PC's data VLAN untagged and the voice VLAN tagged (<code>switchport voice vlan</code>).</li>
+      <li><strong>Verify:</strong> <code>show vlan brief</code> (access ports), <code>show interfaces trunk</code> (mode, native, allowed, active, forwarding), <code>show interfaces <em>x</em> switchport</code>.</li>
+      <li><strong>DTP:</strong> the 2960 default is <code>dynamic auto</code>. Best practice: set the mode by hand and add <code>switchport nonegotiate</code>.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td><code>interface vlan 99</code> creates VLAN 99.</td><td>It creates only the <em>SVI</em>. The VLAN needs <code>vlan 99</code>, or the SVI stays down.</td></tr>
+        <tr><td><code>switchport trunk allowed vlan 99</code> adds VLAN 99.</td><td>It <strong>replaces</strong> the list. Use <code>allowed vlan add 99</code>.</td></tr>
+        <tr><td>A trunk port missing from <code>show vlan brief</code> is broken.</td><td>Normal: trunk ports aren't listed there. Use <code>show interfaces trunk</code>.</td></tr>
+        <tr><td>Two <code>dynamic auto</code> ports form a trunk.</td><td>Never. Both wait, neither asks: you get an access link.</td></tr>
+        <tr><td>Deleting a VLAN moves its ports back to VLAN 1.</td><td>The ports stay assigned to the missing VLAN, <em>inactive</em>, and pass no traffic until it's recreated or they're reassigned.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>"4-12-4094":</strong> a 4-byte tag, a 12-bit VLAN ID, VLANs up to 4094. <strong>DTP:</strong> "<strong>Desirable dials, auto answers.</strong>" Two answering machines never call each other.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Will it trunk?</h3>
+      <p><code>dynamic desirable</code> + <code>dynamic auto</code>? <code>trunk</code> + <code>dynamic auto</code>? <code>dynamic auto</code> + <code>dynamic auto</code>?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p><strong>Trunk</strong> (desirable asks), <strong>trunk</strong> (trunk mode asks too), and <strong>access</strong> (nobody asks).</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session02.html">Full Session 2 page →</a> · Drill: <a href="IT141_Session02.html#dtpTool">Will it trunk?</a></p>
+  </section>
+
+  <!-- M4 -->
+  <section id="m4">
+    <div class="section-head">
+      <p class="kicker">Module 4 · Session 3</p>
+      <h2>Inter-VLAN routing</h2>
+      <p><strong>What it is:</strong> routing between VLANs. <strong>What it does:</strong> each VLAN is its own subnet and broadcast domain, so hosts in different VLANs can only reach each other through a Layer 3 device, and each host reaches that device through its default gateway, the router address <em>in its own VLAN</em>.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      VLANs are rooms; the <strong>gateway is the door out of your room</strong>. <strong>Legacy</strong> routing gives every room its own door to the hallway, and you run out of doors. <strong>Router-on-a-stick</strong> is one door with a receptionist who sorts people by badge colour, so everyone queues through the same doorway. A <strong>Layer 3 switch</strong> builds the doors into the walls themselves. And the door has an <em>address</em>, not a box: swap the receptionist for a built-in door and nobody inside has to learn a new way out.
+    </div>
+    <!--FIG:m4-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 226" style="max-width:520px" role="img" aria-label="Left: router-on-a-stick. R1 has subinterfaces .10, .30 and .99 on one trunk to S1; traffic from VLAN 10 goes up the trunk to R1 and back down to VLAN 30. Right: a Layer 3 switch, D1, with ip routing and SVIs Vlan10, Vlan30 and Vlan99, routing internally.">
+        <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<text x="90" y="14" text-anchor="middle" font-size="10" fill="#2F4858" font-weight="600">ROUTER-ON-A-STICK</text>
+<text x="270" y="14" text-anchor="middle" font-size="10" fill="#2F4858" font-weight="600">LAYER 3 SWITCH</text>
+<line x1="180" y1="6" x2="180" y2="222" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+<rect x="40" y="24" width="100" height="46" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90.0" y="44.0" text-anchor="middle" font-size="10.5" font-weight="600">R1</text>
+<text x="90.0" y="57.5" text-anchor="middle" font-size="10.5">.10  .30  .99</text>
+<line x1="90" y1="70" x2="90" y2="120" stroke="currentColor" stroke-width="3"/>
+<text x="64" y="100" text-anchor="end" font-size="9.5">one trunk</text>
+<rect x="55" y="120" width="70" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90.0" y="138.8" text-anchor="middle" font-size="10.5" font-weight="600">S1</text>
+<line x1="75" y1="150" x2="50" y2="186" stroke="#3F6B4A" stroke-width="2"/>
+<line x1="105" y1="150" x2="130" y2="186" stroke="#9A6A1F" stroke-width="2"/>
+<rect x="26" y="186" width="48" height="24" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="50.0" y="201.2" text-anchor="middle" font-size="9" font-weight="600" fill="#3F6B4A">VLAN 10</text>
+<rect x="106" y="186" width="48" height="24" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="130.0" y="201.2" text-anchor="middle" font-size="9" font-weight="600" fill="#9A6A1F">VLAN 30</text>
+<path d="M 46 184 L 70 152 L 70 73" fill="none" stroke="#3F6B4A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah4)"/>
+<path d="M 110 73 L 110 152 L 134 184" fill="none" stroke="#9A6A1F" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah4)"/>
+<rect x="200" y="30" width="140" height="96" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="270" y="48" text-anchor="middle" font-size="10.5" font-weight="600">D1 · ip routing</text>
+<rect x="208" y="62" width="40" height="24" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="228.0" y="77.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#3F6B4A">Vlan10</text>
+<rect x="252" y="62" width="40" height="24" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="272.0" y="77.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#9A6A1F">Vlan30</text>
+<rect x="296" y="62" width="40" height="24" fill="#2F4858" fill-opacity=".14" stroke="#2F4858" stroke-width="1.5"/>
+<text x="316.0" y="77.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#2F4858">Vlan99</text>
+<text x="270" y="112" text-anchor="middle" font-size="9.5">routes between SVIs</text>
+<line x1="240" y1="126" x2="230" y2="186" stroke="#3F6B4A" stroke-width="2"/>
+<line x1="300" y1="126" x2="310" y2="186" stroke="#9A6A1F" stroke-width="2"/>
+<rect x="206" y="186" width="48" height="24" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="230.0" y="201.2" text-anchor="middle" font-size="9" font-weight="600" fill="#3F6B4A">VLAN 10</text>
+<rect x="286" y="186" width="48" height="24" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="310.0" y="201.2" text-anchor="middle" font-size="9" font-weight="600" fill="#9A6A1F">VLAN 30</text>
+        </g>
+      </svg>
+      <figcaption>Figure 4. Same job, two boxes. On a stick, every inter-VLAN packet climbs the trunk to the router and comes back down the same cable. A Layer 3 switch routes between its SVIs internally. The gateway addresses (.1) don't change.</figcaption>
+    </figure>
+    <!--/FIG:m4-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Three methods:</strong> legacy (one router port per VLAN, doesn't scale), router-on-a-stick (one trunk, a subinterface per VLAN), Layer 3 switch (SVIs, fastest and most scalable).</li>
+      <li><strong>Router-on-a-stick:</strong> the switch side is a trunk. Each subinterface gets <code>encapsulation dot1Q <em>vlan</em></code> <em>first</em>, then its IP address. The native VLAN uses <code>encapsulation dot1Q 900 native</code>.</li>
+      <li><strong>Shut the physical interface</strong> and every subinterface goes down with it.</li>
+      <li><strong>Layer 3 switch:</strong> <code>ip routing</code>, one SVI per VLAN, and a routed port to the router with <code>no switchport</code>.</li>
+      <li><strong>An SVI stays down</strong> if its VLAN doesn't exist, or no active port carries that VLAN.</li>
+      <li><strong>Troubleshoot in order:</strong> does the VLAN exist → is the host's port in it → does the trunk allow it → is the gateway (subinterface or SVI) up and addressed right → does the host point at the right gateway?</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>Two PCs on the same switch can always talk.</td><td>Only if they're in the same VLAN. Different VLANs need the router, even on one switch.</td></tr>
+        <tr><td>The IP address can go on a subinterface first.</td><td>IOS rejects it until <code>encapsulation dot1Q</code> tells the subinterface its VLAN.</td></tr>
+        <tr><td>SVIs route between themselves automatically.</td><td>Routing between them is what <code>ip routing</code> turns on. Up SVIs with no routing = each VLAN reaches only its own gateway.</td></tr>
+        <tr><td>Moving routing from R1 to D1 means new gateway settings on every PC.</td><td>The gateway <em>address</em> (<code>.1</code>) stays the same; only the device answering it changed.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      "<strong>Every room's door is its own .1.</strong>" Troubleshoot like you're walking out of the room: <strong>VLAN → port → trunk → door → host</strong>.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Which door?</h3>
+      <p>A PC in VLAN 30 has the right address and mask but its gateway is set to <code>192.168.10.1</code>. What can it reach?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p><strong>Only its own subnet.</strong> <code>192.168.10.1</code> isn't in VLAN 30's subnet, so the PC can't even ARP for it. Its gateway must be <code>192.168.30.1</code>.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session03.html">Full Session 3 page →</a> · Drills: <a href="IT141_Session03.html#whichdoor">Which door?</a> and the <a href="IT141_Session03.html#faulthunt">Fault hunt</a></p>
+  </section>
+
+  <!-- M5 -->
+  <section id="m5">
+    <div class="section-head">
+      <p class="kicker">Module 5 · Session 4</p>
+      <h2>Spanning Tree (STP)</h2>
+      <p><strong>What it is:</strong> the protocol that lets switches keep redundant links without creating a Layer 2 loop. <strong>What it does:</strong> elects a root bridge, gives every port a role, blocks the extra paths, and unblocks one automatically if an active link fails.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      <strong>An election, then a road map.</strong> Every switch claims to be the boss; the lowest badge number wins (bridge ID: the lowest wins, like employee #1). Every other switch picks its <strong>cheapest road to the boss</strong> (root port). Every street gets one official entrance (designated port). Any road left over gets a <strong>"closed, detour only" sign</strong> (blocked), and it reopens only if another road washes out. Why bother? A looping frame is a <strong>rumour that never dies</strong>: Ethernet has no TTL, so nothing ever kills it.
+    </div>
+    <!--FIG:m5-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 300" style="max-width:460px" role="img" aria-label="HQ's spanning tree for VLAN 10. D1 is the root bridge with priority 24576 and both its ports designated. S1, priority 28672, and S2, priority 32768, each use G0/1 as root port. On the S1 to S2 Fast Ethernet link, S1 F0/23 is designated and S2 F0/23 is the alternate port, blocking.">
+        <g font-family="IBM Plex Mono" font-size="12" fill="currentColor">
+          <line x1="140" y1="58" x2="65" y2="200" stroke="currentColor" stroke-width="2.5"/>
+          <line x1="220" y1="58" x2="295" y2="200" stroke="currentColor" stroke-width="2.5"/>
+          <line x1="120" y1="224" x2="240" y2="224" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <line x1="226" y1="212" x2="226" y2="236" stroke="#A23A2E" stroke-width="4"/>
+          <rect x="115" y="8" width="130" height="50" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+          <text x="180" y="28" text-anchor="middle" font-weight="600" fill="#3F6B4A">D1 · ROOT</text>
+          <text x="180" y="47" text-anchor="middle" font-size="11">priority 24576</text>
+          <rect x="10" y="200" width="110" height="48" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="65" y="220" text-anchor="middle" font-weight="600">S1</text>
+          <text x="65" y="239" text-anchor="middle" font-size="11">28672</text>
+          <rect x="240" y="200" width="110" height="48" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="295" y="220" text-anchor="middle" font-weight="600">S2</text>
+          <text x="295" y="239" text-anchor="middle" font-size="11">32768</text>
+          <text x="108" y="78" text-anchor="end" font-size="10.5" fill="#3F6B4A" font-weight="600">D · G1/0/1</text>
+          <text x="252" y="78" font-size="10.5" fill="#3F6B4A" font-weight="600">D · G1/0/3</text>
+          <text x="82" y="188" font-size="10.5" fill="#2F4858" font-weight="600">R · G0/1</text>
+          <text x="278" y="188" text-anchor="end" font-size="10.5" fill="#2F4858" font-weight="600">R · G0/1</text>
+          <text x="124" y="216" font-size="10.5" fill="#3F6B4A" font-weight="600">D · F0/23</text>
+          <text x="236" y="244" text-anchor="end" font-size="10.5" fill="#A23A2E" font-weight="600">ALT BLK · F0/23</text>
+          <text x="20" y="134" font-size="10.5">Gi, cost 4</text>
+          <text x="340" y="134" text-anchor="end" font-size="10.5">Gi, cost 4</text>
+          <text x="180" y="268" text-anchor="middle" font-size="10.5">Fa, cost 19: the backup path</text>
+          <text x="180" y="292" text-anchor="middle" font-size="10"><tspan fill="#2F4858" font-weight="600">R</tspan> root port · <tspan fill="#3F6B4A" font-weight="600">D</tspan> designated · <tspan fill="#A23A2E" font-weight="600">ALT</tspan> alternate, blocking</text>
+        </g>
+      </svg>
+      <figcaption>Figure 5. HQ's tree for VLAN 10 (from Session 4). Lowest bridge ID wins root; each other switch takes its cheapest way to the root as its root port; each link gets one designated port; the one port left over blocks, and waits as the backup.</figcaption>
+    </figure>
+    <!--/FIG:m5-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Loops cause:</strong> broadcast storms, MAC table instability, duplicate frames.</li>
+      <li><strong>Bridge ID</strong> = priority + MAC. Default priority 32768 <em>plus the VLAN number</em> (32778 in VLAN 10). Priorities only in steps of 4096.</li>
+      <li><strong>The election:</strong> lowest BID = root → each other switch picks a root port (lowest root path cost) → each link gets a designated port → whatever's left is alternate and blocks.</li>
+      <li><strong>Port costs (short method):</strong> 10 Gb = 2, 1 Gb = 4, 100 Mb = 19, 10 Mb = 100.</li>
+      <li><strong>Tie-breakers:</strong> lowest root path cost → lowest <em>sender</em> BID → lowest <em>sender</em> port ID.</li>
+      <li><strong>802.1D states:</strong> blocking → listening (15 s) → learning (15 s) → forwarding. Timers: hello 2 s, forward delay 15 s, max age 20 s. Recovery takes 30–50 s.</li>
+      <li><strong>Versions:</strong> STP and RSTP (one tree); PVST+ and Rapid PVST+ (one per VLAN); MSTP and MST (one per group of VLANs).</li>
+      <li><strong>PortFast</strong> lets a host port forward at once; <strong>BPDU guard</strong> err-disables a PortFast port that hears a BPDU. Host ports only.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>The best switch becomes root.</td><td>By default every priority ties, so the <strong>lowest MAC</strong> wins: luck, often the oldest switch. Set the priority.</td></tr>
+        <tr><td>Higher priority wins.</td><td><strong>Lowest wins</strong> everything in STP: BID, cost, port ID.</td></tr>
+        <tr><td>A blocked port is broken, or deaf.</td><td>It's the backup. It still <em>receives</em> BPDUs, ready to take over.</td></tr>
+        <tr><td>Ties are broken by the receiving switch's own numbers.</td><td>By the <strong>sender's</strong> BID, then the sender's port ID.</td></tr>
+        <tr><td>The Root ID block in <code>show spanning-tree</code> describes this switch.</td><td>Root ID describes the <em>root</em>. Bridge ID describes the switch you're on.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>"Lowest wins everything."</strong> The order: <strong>R</strong>oot bridge, <strong>R</strong>oot ports, <strong>D</strong>esignated, <strong>B</strong>lock the rest: "<strong>R</strong>eally <strong>R</strong>ude <strong>D</strong>rivers get <strong>B</strong>locked". Costs <strong>2-4-19-100</strong>: faster is cheaper. Timers <strong>2-15-20</strong>. Recovery: 15 + 15 = <strong>30</strong>; wait out max age first and it's 20 + 30 = <strong>50</strong>.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Root path cost</h3>
+      <p>S1 can reach the root over one Gigabit link, or over a Fast Ethernet link to S2 and then S2's Gigabit link. What does each path cost, and which port wins?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p>Direct: <strong>4</strong>. Through S2: 19 + 4 = <strong>23</strong>. The Gigabit port, cost 4, is S1's root port.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session04.html">Full Session 4 page →</a> · Drill: <a href="IT141_Session04.html#rootdrill">Root election</a></p>
+  </section>
+
+  <!-- M6 -->
+  <section id="m6">
+    <div class="section-head">
+      <p class="kicker">Module 6 + Rapid PVST+ · Session 5</p>
+      <h2>EtherChannel and Rapid PVST+</h2>
+      <p><strong>What it is:</strong> EtherChannel bundles parallel physical links into one logical port-channel; Rapid PVST+ is Cisco's per-VLAN version of RSTP (802.1w). <strong>What they do:</strong> EtherChannel uses every cable instead of letting STP block the extras; Rapid PVST+ runs the same election as Session 4 but recovers in about a second, not 30–50.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      <strong>Lanes on a highway.</strong> Four lanes are still one road. STP manages roads, not lanes, so it never closes a lane. <strong>PAgP and LACP are two languages</strong>: two ends that speak different ones never agree. Negotiating is like asking someone out: <em>one</em> side has to ask. <strong>Rapid PVST+</strong> replaces the stopwatch with a handshake: instead of waiting 30 seconds to be safe, neighbouring switches simply ask "ready?" and answer "ready."
+    </div>
+    <!--FIG:m6-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 204" style="max-width:520px" role="img" aria-label="Left: two cables between S1 and D1 without EtherChannel; STP blocks one. Right: the same two cables bundled as Po1; STP sees one logical link and both cables carry traffic.">
+        <defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<text x="90" y="14" text-anchor="middle" font-size="10" fill="#A23A2E" font-weight="600">WITHOUT ETHERCHANNEL</text>
+<text x="270" y="14" text-anchor="middle" font-size="10" fill="#3F6B4A" font-weight="600">WITH ETHERCHANNEL</text>
+<line x1="180" y1="6" x2="180" y2="176" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+<rect x="20" y="30" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="50.0" y="48.8" text-anchor="middle" font-size="10.5" font-weight="600">S1</text>
+<rect x="100" y="130" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="130.0" y="148.8" text-anchor="middle" font-size="10.5" font-weight="600">D1</text>
+<line x1="40" y1="60" x2="118" y2="130" stroke="currentColor" stroke-width="2.5"/>
+<line x1="60" y1="60" x2="138" y2="130" stroke="#A23A2E" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="104" y="84" text-anchor="start" font-size="10.5" fill="#A23A2E" font-weight="600">BLK</text>
+<rect x="200" y="30" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="230.0" y="48.8" text-anchor="middle" font-size="10.5" font-weight="600">S1</text>
+<rect x="280" y="130" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="310.0" y="148.8" text-anchor="middle" font-size="10.5" font-weight="600">D1</text>
+<line x1="220" y1="60" x2="298" y2="130" stroke="currentColor" stroke-width="2.5"/>
+<line x1="240" y1="60" x2="318" y2="130" stroke="currentColor" stroke-width="2.5"/>
+<ellipse cx="269" cy="95" rx="34" ry="12" transform="rotate(48 269 95)" fill="#3F6B4A" fill-opacity=".12" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="310" y="82" text-anchor="start" font-size="10.5" fill="#3F6B4A" font-weight="600">Po1</text>
+<text x="90" y="182" text-anchor="middle" font-size="10" fill="#A23A2E">STP blocks one cable</text>
+<text x="270" y="182" text-anchor="middle" font-size="10" fill="#3F6B4A">STP sees one link</text>
+<text x="270" y="196" text-anchor="middle" font-size="10" fill="#3F6B4A">both cables carry traffic</text>
+        </g>
+      </svg>
+      <figcaption>Figure 6. Two cables, two outcomes. Without a bundle, STP sees a loop and blocks one cable. Bundled, they become one logical port-channel: more bandwidth, and losing one cable costs nothing but capacity.</figcaption>
+    </figure>
+    <!--/FIG:m6-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Members must match:</strong> speed and duplex, switchport mode, VLAN settings (native and allowed list), and the protocol. Up to 8 active members.</li>
+      <li><strong>PAgP</strong> (Cisco): <code>desirable</code> asks, <code>auto</code> waits. <strong>LACP</strong> (IEEE): <code>active</code> asks, <code>passive</code> waits, up to 8 more members on standby. <code>on</code> forces it, with no checks, and works only with <code>on</code>.</li>
+      <li><strong>Configure the port-channel</strong> (<code>interface port-channel 1</code>), not the members. A member that disagrees gets suspended.</li>
+      <li><strong>Verify:</strong> <code>show etherchannel summary</code>: <code>SU</code> good bundle, <code>P</code> bundled, <code>I</code> stand-alone, <code>s</code> suspended, <code>D</code> down.</li>
+      <li><strong>Rapid PVST+:</strong> same election; states become <strong>discarding, learning, forwarding</strong>; alternate ports take over at once; every switch sends its own BPDUs every 2 s; link types <code>P2p</code>, <code>Shr</code>, <code>Edge</code>.</li>
+      <li><strong>Host ports still wait</strong> unless they're edge ports (PortFast). The handshake needs a switch at the other end to answer.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td><code>desirable</code> on one end and <code>active</code> on the other will bundle.</td><td>Different protocols, PAgP vs LACP. <strong>Never.</strong></td></tr>
+        <tr><td>Mode <code>on</code> is the safest, since nothing can fail to negotiate.</td><td>It's the <strong>riskiest</strong>: nothing checks the far end, so a half-built bundle can loop.</td></tr>
+        <tr><td>Trunk settings go on each member port.</td><td>On the <strong>port-channel</strong>; they're copied to the members.</td></tr>
+        <tr><td><code>BLK</code> after enabling Rapid PVST+ means it didn't take.</td><td>Cisco prints <code>BLK</code> for RSTP's discarding state. Check for <code>protocol rstp</code>.</td></tr>
+        <tr><td>Rapid PVST+ elects a different root.</td><td>Same election, same tree. Only the speed changes.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>PAgP:</strong> "<strong>D</strong>esirable <strong>D</strong>ials, <strong>A</strong>uto <strong>A</strong>nswers." <strong>LACP:</strong> "<strong>A</strong>ctive <strong>A</strong>sks, <strong>P</strong>assive <strong>P</strong>icks up." <strong>"On only talks to On."</strong> RSTP's states are just three: <strong>D-L-F</strong>: discard, learn, forward.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Will it bundle?</h3>
+      <p><code>passive</code> + <code>passive</code>? <code>auto</code> + <code>desirable</code>? <code>on</code> + <code>active</code>?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p><strong>No</strong> (nobody asks), <strong>yes</strong> (PAgP; desirable asks), <strong>no</strong> (<code>on</code> doesn't negotiate, so it only bundles with <code>on</code>).</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session05.html">Full Session 5 page →</a> · Drill: <a href="IT141_Session05.html#bundledrill">Will it bundle?</a></p>
+  </section>
+
+  <!-- M7 -->
+  <section id="m7">
+    <div class="section-head">
+      <p class="kicker">Module 7 · Session 6</p>
+      <h2>DHCPv4</h2>
+      <p><strong>What it is:</strong> the protocol that hands a host its IPv4 address, mask, default gateway, DNS server and domain name. <strong>What it does:</strong> leases addresses from a pool in four messages, and, with a relay agent, works across a router even though its first messages are broadcasts.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      <strong>Renting an apartment.</strong> <em>Discover:</em> you shout "any vacancies?" <em>Offer:</em> a landlord says "this one's yours if you want it." <em>Request:</em> you announce out loud which offer you're taking, so other landlords can let theirs go. <em>Ack:</em> you get the keys. The <strong>lease</strong> is the rental term: you renew halfway through with your own landlord. The <strong>relay</strong> is a receptionist who hears your shout and walks it over to the leasing office in another building, with a note saying which floor you live on (the giaddr).
+    </div>
+    <!--FIG:m7-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 240" style="max-width:520px" role="img" aria-label="DORA through a relay. PC-C broadcasts DISCOVER; D1 relays it as a unicast to R1 with giaddr 192.168.10.1. R1 sends OFFER to D1, which passes it to PC-C. PC-C broadcasts REQUEST, relayed the same way, and R1 answers with ACK.">
+        <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="5" y="6" width="70" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="40.0" y="17.2" text-anchor="middle" font-size="9.5" font-weight="600">PC-C</text>
+<text x="40.0" y="29.7" text-anchor="middle" font-size="9.5">client</text>
+<rect x="140" y="6" width="80" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="180.0" y="17.2" text-anchor="middle" font-size="9.5" font-weight="600">D1 · relay</text>
+<text x="180.0" y="29.7" text-anchor="middle" font-size="9.5">Vlan10 SVI</text>
+<rect x="285" y="6" width="70" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="320.0" y="17.2" text-anchor="middle" font-size="9.5" font-weight="600">R1</text>
+<text x="320.0" y="29.7" text-anchor="middle" font-size="9.5">server</text>
+<line x1="40" y1="34" x2="40" y2="212" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="180" y1="34" x2="180" y2="212" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="320" y1="34" x2="320" y2="212" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="44" y1="64" x2="176" y2="64" stroke="#A23A2E" stroke-width="1.8" marker-end="url(#ah7)"/>
+<line x1="184" y1="64" x2="316" y2="64" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<text x="110" y="58" text-anchor="middle" font-size="9.5" fill="#A23A2E" font-weight="600">DISCOVER (broadcast)</text>
+<text x="250" y="58" text-anchor="middle" font-size="9.5" fill="#2F4858">relayed, unicast</text>
+<line x1="316" y1="110" x2="184" y2="110" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<line x1="176" y1="110" x2="44" y2="110" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<text x="250" y="104" text-anchor="middle" font-size="9.5" fill="#2F4858" font-weight="600">OFFER (unicast)</text>
+<text x="110" y="104" text-anchor="middle" font-size="9.5" fill="#2F4858">to the client</text>
+<line x1="44" y1="156" x2="176" y2="156" stroke="#A23A2E" stroke-width="1.8" marker-end="url(#ah7)"/>
+<line x1="184" y1="156" x2="316" y2="156" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<text x="110" y="150" text-anchor="middle" font-size="9.5" fill="#A23A2E" font-weight="600">REQUEST (broadcast)</text>
+<text x="250" y="150" text-anchor="middle" font-size="9.5" fill="#2F4858">relayed, unicast</text>
+<line x1="316" y1="202" x2="184" y2="202" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<line x1="176" y1="202" x2="44" y2="202" stroke="#2F4858" stroke-width="1.8" marker-end="url(#ah7)"/>
+<text x="250" y="196" text-anchor="middle" font-size="9.5" fill="#2F4858" font-weight="600">ACK (unicast)</text>
+<text x="110" y="196" text-anchor="middle" font-size="9.5" fill="#2F4858">to the client</text>
+<text x="180" y="228" text-anchor="middle" font-size="9.5">giaddr = 192.168.10.1: picks the pool, and where to reply</text>
+        </g>
+      </svg>
+      <figcaption>Figure 7. DORA at HQ. The client's two messages are broadcasts that stop at D1; ip helper-address turns each into a unicast to R1, stamped with the giaddr. The giaddr tells R1 which pool to use and where to send the reply.</figcaption>
+    </figure>
+    <!--/FIG:m7-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>DORA:</strong> Discover and Request are <strong>broadcasts</strong> from the client; Offer and Ack come from the server, usually unicast. Server UDP 67, client UDP 68.</li>
+      <li><strong>Leases:</strong> one day by default on IOS. At 50% (T1) the client renews with its own server (unicast); at 87.5% (T2) it broadcasts to any server.</li>
+      <li><strong>Server, in order:</strong> <code>ip dhcp excluded-address</code> first, then <code>ip dhcp pool</code> with <code>network</code>, <code>default-router</code>, <code>dns-server</code>, <code>domain-name</code>.</li>
+      <li><strong>Relay:</strong> <code>ip helper-address <em>server</em></code> on the interface where clients' broadcasts arrive (D1's SVIs). One per VLAN.</li>
+      <li><strong>giaddr:</strong> the relay writes its own interface address in. The server uses it to <em>choose the pool</em> and as the address to <em>reply to</em>, so the server needs a route back.</li>
+      <li><strong>Check it:</strong> <code>show ip dhcp binding</code> (server), <code>ipconfig /all</code>, <code>/release</code>, <code>/renew</code> (PC), <code>ip address dhcp</code> (router as a client).</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>The helper goes on the interface facing the server.</td><td>It goes where the <strong>clients' broadcasts arrive</strong>: the SVI or LAN interface.</td></tr>
+        <tr><td><code>default-router</code> is the DHCP server's address.</td><td>It's the client's <strong>gateway</strong>: D1's SVI for that VLAN.</td></tr>
+        <tr><td>The Request is unicast, since the client knows the server by then.</td><td>It's a <strong>broadcast</strong>, so other servers can withdraw their offers.</td></tr>
+        <tr><td>A 169.254 address means the network is down.</td><td>It means <strong>no DHCP offer came back</strong>. Check the relay, the pool and the route back.</td></tr>
+        <tr><td>Fixing the pool fixes the clients.</td><td>Clients keep their old lease until <code>ipconfig /renew</code>.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>DORA</strong> (like the explorer): the <em>client</em> speaks in the 1st and 3rd messages, and both are shouts. "<strong>Put the helper where the shout is heard.</strong>" Renew at <strong>half</strong>, panic at <strong>seven-eighths</strong>.
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>One VLAN gets nothing</h3>
+      <p>VLAN 10 PCs get leases; VLAN 30 PCs get 169.254 addresses. R1's VLAN 30 pool is correct. Name the first two things to check.</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p><strong>1.</strong> D1's Vlan30 SVI has <code>ip helper-address 10.0.0.9</code> (<code>show ip interface vlan 30</code>). <strong>2.</strong> R1 has a route back to <code>192.168.30.0/26</code>, the giaddr's subnet; otherwise it answers and drops its own reply.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session06.html">Full Session 6 page →</a></p>
+  </section>
+
+  <!-- M8 -->
+  <section id="m8">
+    <div class="section-head">
+      <p class="kicker">Module 8 · Session 7</p>
+      <h2>SLAAC and DHCPv6</h2>
+      <p><strong>What it is:</strong> the ways an IPv6 host gets a global address: SLAAC, SLAAC with stateless DHCPv6, or stateful DHCPv6. <strong>What it does:</strong> the router's Router Advertisement (RA) carries the prefix, the gateway and three flags that tell hosts which method to use.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      The RA is <strong>a sign on the wall</strong>: "This street is <code>2001:db8:acad:20::</code>, and I'm the exit." Then the flags: <strong>A</strong> = "pick your own house number" (SLAAC). <strong>O</strong> = "the phone book (DNS) is at the front desk" (stateless DHCPv6). <strong>M</strong> = "the office assigns house numbers" (stateful DHCPv6). Whatever the sign says, <strong>the exit is always the one on the sign</strong>: the gateway comes from the RA.
+    </div>
+    <!--FIG:m8-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 212" style="max-width:520px" role="img" aria-label="A router advertisement carries the prefix, the A O M flags and the gateway. Three methods: SLAAC only, A=1 O=0 M=0, host builds its address, no DNS by default. SLAAC plus stateless DHCPv6, A=1 O=1 M=0, host builds its address, DNS from a DHCPv6 server. Stateful DHCPv6, A=0 M=1, address and DNS from the DHCPv6 server. In all three the gateway is the RA source, the router link-local address.">
+        <defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="80" y="6" width="200" height="44" fill="#2F4858" fill-opacity=".14" stroke="#2F4858" stroke-width="1.5"/>
+<text x="180.0" y="25.1" text-anchor="middle" font-size="10" font-weight="600" fill="#2F4858">RA from the router</text>
+<text x="180.0" y="38.1" text-anchor="middle" font-size="10" fill="#2F4858">prefix · flags A O M · gateway</text>
+<text x="4" y="104" text-anchor="start" font-size="9.5" font-weight="600">address</text>
+<text x="4" y="140" text-anchor="start" font-size="9.5" font-weight="600">DNS</text>
+<text x="4" y="176" text-anchor="start" font-size="9.5" font-weight="600">gateway</text>
+<line x1="180" y1="50" x2="104" y2="62" stroke="#2F4858" stroke-width="1.2" marker-end="url(#ah8)"/>
+<rect x="56" y="62" width="96" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="104.0" y="74.2" text-anchor="middle" font-size="9" font-weight="600">SLAAC only</text>
+<text x="104.0" y="86.2" text-anchor="middle" font-size="9">A=1 O=0 M=0</text>
+<text x="104" y="108" text-anchor="middle" font-size="9">host builds it</text>
+<text x="104" y="144" text-anchor="middle" font-size="9">none (IOS default)</text>
+<rect x="56" y="162" width="96" height="22" fill="#3F6B4A" fill-opacity=".16" stroke="#3F6B4A" stroke-width="1.2"/>
+<text x="104" y="177" text-anchor="middle" font-size="9" fill="#3F6B4A" font-weight="600">RA: link-local</text>
+<line x1="180" y1="50" x2="206" y2="62" stroke="#2F4858" stroke-width="1.2" marker-end="url(#ah8)"/>
+<rect x="158" y="62" width="96" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="206.0" y="74.2" text-anchor="middle" font-size="9" font-weight="600">SLAAC+stateless</text>
+<text x="206.0" y="86.2" text-anchor="middle" font-size="9">A=1 O=1 M=0</text>
+<text x="206" y="108" text-anchor="middle" font-size="9">host builds it</text>
+<text x="206" y="144" text-anchor="middle" font-size="9">DHCPv6 server</text>
+<rect x="158" y="162" width="96" height="22" fill="#3F6B4A" fill-opacity=".16" stroke="#3F6B4A" stroke-width="1.2"/>
+<text x="206" y="177" text-anchor="middle" font-size="9" fill="#3F6B4A" font-weight="600">RA: link-local</text>
+<line x1="180" y1="50" x2="308" y2="62" stroke="#2F4858" stroke-width="1.2" marker-end="url(#ah8)"/>
+<rect x="260" y="62" width="96" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="308.0" y="74.2" text-anchor="middle" font-size="9" font-weight="600">Stateful DHCPv6</text>
+<text x="308.0" y="86.2" text-anchor="middle" font-size="9">A=0 M=1</text>
+<text x="308" y="108" text-anchor="middle" font-size="9">DHCPv6 server</text>
+<text x="308" y="144" text-anchor="middle" font-size="9">DHCPv6 server</text>
+<rect x="260" y="162" width="96" height="22" fill="#3F6B4A" fill-opacity=".16" stroke="#3F6B4A" stroke-width="1.2"/>
+<text x="308" y="177" text-anchor="middle" font-size="9" fill="#3F6B4A" font-weight="600">RA: link-local</text>
+<line x1="52" y1="120" x2="356" y2="120" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 3"/>
+<line x1="52" y1="156" x2="356" y2="156" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 3"/>
+<text x="180" y="204" text-anchor="middle" font-size="10" fill="#3F6B4A" font-weight="600">the gateway always comes from the RA, never DHCPv6</text>
+        </g>
+      </svg>
+      <figcaption>Figure 8. The RA is the sign on the wall: its flags choose the method. Whatever the method, the default gateway is the RA's source, the router's link-local address.</figcaption>
+    </figure>
+    <!--/FIG:m8-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>Link-local first:</strong> a host makes its own <code>fe80::</code> address with no router or server.</li>
+      <li><strong>RS and RA:</strong> hosts send an RS to <code>FF02::2</code> (all routers); routers send RAs to <code>FF02::1</code> (all nodes), every 200 s on IOS and right away when asked. Only after <code>ipv6 unicast-routing</code>.</li>
+      <li><strong>Flags:</strong> SLAAC only = A1 O0 M0 (the default). SLAAC + stateless = A1 O1 M0. Stateful = A0 M1.</li>
+      <li><strong>Interface ID:</strong> EUI-64 (the MAC split with <code>FFFE</code>, seventh bit flipped) or random (Windows, for privacy). <strong>DAD</strong> checks it's unique with an NS/NA.</li>
+      <li><strong>DHCPv6:</strong> SOLICIT, ADVERTISE, REQUEST, REPLY; client UDP 546, server 547. Stateless keeps no bindings.</li>
+      <li><strong>Commands:</strong> <code>ipv6 nd other-config-flag</code> (O), <code>ipv6 nd managed-config-flag</code> (M), <code>ipv6 nd prefix default no-autoconfig</code> (A=0), <code>ipv6 dhcp server <em>POOL</em></code> on the interface; <code>ipv6 dhcp relay destination</code> for a relay.</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>Stateful DHCPv6 gives the host its gateway.</td><td>DHCPv6 has <strong>no default-router option</strong>. The gateway is always the RA's source: the router's link-local.</td></tr>
+        <tr><td>Setting M is enough for stateful only.</td><td>A is still 1, so hosts get <strong>two</strong> addresses. Add <code>no-autoconfig</code>.</td></tr>
+        <tr><td>An empty <code>show ipv6 dhcp binding</code> means stateless is broken.</td><td>Correct behaviour: stateless keeps no bindings. Check the host's <code>ipconfig /all</code>.</td></tr>
+        <tr><td>A pool is enough to make a server.</td><td>The pool must be bound to the interface with <code>ipv6 dhcp server</code>, <em>and</em> the RA must set the flag.</td></tr>
+        <tr><td>Flags can be set on the DHCPv6 server anywhere.</td><td>On the router whose <strong>RAs the hosts hear</strong>.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>A</strong> = <strong>A</strong>uto-build, <strong>O</strong> = <strong>O</strong>ther info, <strong>M</strong> = <strong>M</strong>anaged by a server. The gateway is "<strong>always on the sign</strong>". Ports: IPv6 flips IPv4's order: client <strong>546</strong>, server <strong>547</strong> (IPv4: server 67, client 68).
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>Read the flags</h3>
+      <p>R2's LAN interface has <code>ipv6 nd other-config-flag</code> and nothing else. Where does PC-B get its address, its DNS server and its gateway?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p>A1 O1 M0: <strong>SLAAC + stateless DHCPv6</strong>. Address: built by PC-B from the RA's prefix. DNS: the stateless DHCPv6 server. Gateway: the RA, R2's <code>FE80::2</code>.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session07.html">Full Session 7 page →</a> · Drill: <a href="IT141_Session07.html#methoddrill">Which method?</a></p>
+  </section>
+
+  <!-- M9 -->
+  <section id="m9">
+    <div class="section-head">
+      <p class="kicker">Module 9 · Session 7</p>
+      <h2>First-hop redundancy (FHRP)</h2>
+      <p><strong>What it is:</strong> a way for two or more routers to share one gateway address. <strong>What it does:</strong> removes the single point of failure at the default gateway. If the router doing the forwarding dies, another takes over the same virtual IP and MAC, and hosts never change a setting.</p>
+    </div>
+    <div class="teach-note preview">
+      <span class="label">Think of it like…</span>
+      <strong>An on-call phone number.</strong> You always dial the same number; whoever is on duty answers. The <strong>standby</strong> router is the understudy waiting in the wings, listening for the lead's hellos. <strong>Preempt</strong> decides whether the lead actor gets the part back when they return. Without it, the understudy keeps the role.
+    </div>
+    <!--FIG:m9-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 228" style="max-width:520px" role="img" aria-label="HSRP. D1 is active at .2 with priority 150 and forwards for the virtual router 192.168.10.1. D2 is standby at .3 with priority 100 and watches D1 hellos every 3 seconds, with a 10 second hold time. Hosts use the virtual IP as their gateway.">
+        <defs><marker id="ah9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="10" y="20" width="128" height="46" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="74.0" y="40.1" text-anchor="middle" font-size="10" font-weight="600" fill="#3F6B4A">D1 · ACTIVE</text>
+<text x="74.0" y="53.1" text-anchor="middle" font-size="10" fill="#3F6B4A">.2 · priority 150</text>
+<rect x="222" y="20" width="128" height="46" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="286.0" y="40.1" text-anchor="middle" font-size="10" font-weight="600">D2 · STANDBY</text>
+<text x="286.0" y="53.1" text-anchor="middle" font-size="10">.3 · priority 100</text>
+<path d="M 138 36 L 222 36" stroke="#2F4858" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah9)" marker-start="url(#ah9)" fill="none"/>
+<text x="180" y="30" text-anchor="middle" font-size="9.5" fill="#2F4858">hellos 3 s</text>
+<text x="180" y="52" text-anchor="middle" font-size="9.5" fill="#2F4858">hold 10 s</text>
+<rect x="105" y="100" width="150" height="42" fill="none" stroke="#2F4858" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="180.0" y="118.1" text-anchor="middle" font-size="10" font-weight="600" fill="#2F4858">virtual router</text>
+<text x="180.0" y="131.1" text-anchor="middle" font-size="10" fill="#2F4858">192.168.10.1</text>
+<line x1="75" y1="66" x2="120" y2="100" stroke="#3F6B4A" stroke-width="2"/>
+<line x1="285" y1="66" x2="240" y2="100" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="60" y="92" text-anchor="middle" font-size="9.5" fill="#3F6B4A">forwards</text>
+<text x="305" y="92" text-anchor="middle" font-size="9.5">watches</text>
+<line x1="90" y1="176" x2="180" y2="142" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah9)"/>
+<rect x="66" y="176" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90.0" y="191.4" text-anchor="middle" font-size="9.5">host</text>
+<line x1="180" y1="176" x2="180" y2="142" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah9)"/>
+<rect x="156" y="176" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="180.0" y="191.4" text-anchor="middle" font-size="9.5">host</text>
+<line x1="270" y1="176" x2="180" y2="142" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah9)"/>
+<rect x="246" y="176" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="270.0" y="191.4" text-anchor="middle" font-size="9.5">host</text>
+<text x="180" y="220" text-anchor="middle" font-size="10">hosts' gateway = the virtual IP, never .2 or .3</text>
+        </g>
+      </svg>
+      <figcaption>Figure 9. HSRP's virtual router. Hosts point at an address no single box owns. D1 answers for it while it's alive; if D2 hears nothing for 10 seconds, D2 takes over the same IP and MAC, and hosts never notice.</figcaption>
+    </figure>
+    <!--/FIG:m9-->
+    <h3 class="sub">Key highlights</h3>
+    <ul class="obj-list">
+      <li><strong>The problem:</strong> every host has exactly one gateway. If that router fails, every host on the subnet is cut off, even with other routers present.</li>
+      <li><strong>The fix:</strong> a <strong>virtual</strong> IP and MAC that hosts use as their gateway. One router forwards for it; another stands by.</li>
+      <li><strong>HSRP election:</strong> highest priority (default 100, range 0–255) becomes active; a tie goes to the highest IP.</li>
+      <li><strong>Preemption:</strong> without <code>standby preempt</code>, an active router keeps the role even when a higher-priority router comes back.</li>
+      <li><strong>Timers:</strong> hello every 3 s, hold time 10 s. States: initial, learn, listen, speak, standby, active.</li>
+      <li><strong>The FHRPs:</strong> HSRP (Cisco), VRRP (IEEE standard), GLBP (Cisco, load-balances), IRDP (legacy).</li>
+    </ul>
+    <h3 class="sub">Common misunderstandings</h3>
+    <table class="spec">
+      <thead><tr><th>You might think…</th><th>Actually…</th></tr></thead>
+      <tbody>
+        <tr><td>Giving D1 priority 150 makes it active whenever it's up.</td><td>Only with <code>preempt</code>. Otherwise whoever is active stays active.</td></tr>
+        <tr><td>Hosts can point at either router's real address.</td><td>Hosts must use the <strong>virtual</strong> IP. A host using D1's own <code>.2</code> loses its gateway when D1 fails.</td></tr>
+        <tr><td>The virtual IP can be the interface's own address.</td><td>It must be a different address in the same subnet.</td></tr>
+        <tr><td>HSRP shares the load between both routers.</td><td>One active, one standby. Load sharing is GLBP's job.</td></tr>
+        <tr><td>Different group numbers or versions on each side are fine.</td><td>They must match, or both routers go active.</td></tr>
+      </tbody>
+    </table>
+    <div class="teach-note">
+      <span class="label">Remember it</span>
+      <strong>HSRP "100-3-10"</strong>: default priority 100, hello 3 s, hold 10 s. And the big contrast: <strong>STP: lowest wins. HSRP: highest wins.</strong>
+    </div>
+    <div class="example">
+      <span class="tag">Cold call</span>
+      <h3>The surprise after a power cut</h3>
+      <p>D1 and D2 both run HSRP with no priority set. Both restart at the same moment. Which one becomes active?</p>
+      <details class="solution"><summary>Show answer</summary><div class="solbody">
+        <p>Priorities tie at 100, so <strong>the highest IP address</strong> wins: D2 (<code>.3</code>). Set the priority, rather than leaving it to addresses and timing.</p>
+      </div></details>
+    </div>
+    <p><a class="open-link" href="IT141_Session07.html#fhrp">Full Session 7 page →</a></p>
+  </section>
+
+  <!-- FOLLOW ONE FRAME -->
+  <section id="frame">
+    <div class="section-head">
+      <p class="kicker">Putting it together</p>
+      <h2>Follow one frame</h2>
+      <p>A new laptop, PC-C, is plugged into S2 at HQ. It boots, gets its addresses, and pings PC-D in Logistics, which sits on the same switch. Almost every module shows up along the way.</p>
+    </div>
+    <!--FIG:frame-->
+    <figure class="diagram">
+      <svg viewBox="0 0 360 282" style="max-width:520px" role="img" aria-label="HQ: R1 above D1; D1 connects to S1 by Po2 and to S2 by Po3, which is S2 root port; Po1 between S1 and S2 blocks at the S2 end. PC-C in VLAN 10 and PC-D in VLAN 30 hang off S2. DHCP path: PC-C, S2, Po3, D1 relay, R1. Ping path: PC-C, S2, Po3, D1 routes, back down Po3, S2, PC-D.">
+        <defs><marker id="ah10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor">
+<rect x="150" y="4" width="60" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="180.0" y="21.8" text-anchor="middle" font-size="10.5" font-weight="600">R1</text>
+<line x1="180" y1="32" x2="180" y2="62" stroke="currentColor" stroke-width="2"/>
+<text x="186" y="52" text-anchor="start" font-size="9" fill="#2F4858">DHCP server</text>
+<rect x="110" y="62" width="140" height="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="180.0" y="75.2" text-anchor="middle" font-size="9" font-weight="600">D1</text>
+<text x="180.0" y="87.2" text-anchor="middle" font-size="9">gateway · relay · RA</text>
+<line x1="160" y1="94" x2="70" y2="150" stroke="currentColor" stroke-width="2.5"/>
+<text x="96" y="118" text-anchor="end" font-size="10" font-weight="600">Po2</text>
+<line x1="200" y1="94" x2="290" y2="150" stroke="#3F6B4A" stroke-width="3"/>
+<text x="266" y="118" text-anchor="start" font-size="9.5" fill="#3F6B4A" font-weight="600">Po3 (root port)</text>
+<line x1="100" y1="165" x2="260" y2="165" stroke="#A23A2E" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="180" y="160" text-anchor="middle" font-size="9" fill="#A23A2E">Po1 · S2 end blocks</text>
+<rect x="40" y="150" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="70.0" y="168.8" text-anchor="middle" font-size="10.5" font-weight="600">S1</text>
+<rect x="260" y="150" width="60" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="290.0" y="168.8" text-anchor="middle" font-size="10.5" font-weight="600">S2</text>
+<line x1="275" y1="180" x2="250" y2="214" stroke="#3F6B4A" stroke-width="2"/>
+<line x1="305" y1="180" x2="330" y2="214" stroke="#9A6A1F" stroke-width="2"/>
+<rect x="222" y="214" width="56" height="24" fill="#3F6B4A" fill-opacity=".14" stroke="#3F6B4A" stroke-width="1.5"/>
+<text x="250.0" y="229.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3F6B4A">PC-C</text>
+<rect x="302" y="214" width="56" height="24" fill="#9A6A1F" fill-opacity=".14" stroke="#9A6A1F" stroke-width="1.5"/>
+<text x="330.0" y="229.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9A6A1F">PC-D</text>
+<text x="4" y="258" text-anchor="start" font-size="9.5" fill="#2F4858">DHCP:  PC-C → S2 → Po3 → D1 (relay) → R1</text>
+<text x="4" y="274" text-anchor="start" font-size="9.5" fill="#2F4858">ping:  PC-C → S2 → Po3 → D1 (routes) → Po3 → S2 → PC-D</text>
+        </g>
+      </svg>
+      <figcaption>Figure 10. One laptop, every module. Both paths climb S2's root port to D1, even for a host on the same switch: VLANs are separate broadcast domains, and only D1 routes between them.</figcaption>
+    </figure>
+    <!--/FIG:frame-->
+    <ol class="steps">
+      <li><strong>Link up (M2, M5).</strong> PC-C's port is an access port. Under Rapid PVST+ it isn't an edge port yet, so it waits through discarding and learning before it forwards.</li>
+      <li><strong>IPv6, with no server (M8).</strong> PC-C makes its <code>fe80::</code> address, sends an RS, and D1's RA (A1 O0 M0) lets it build a global address. Its IPv6 gateway: D1's link-local, <code>FE80::1</code>.</li>
+      <li><strong>The Discover (M3, M7).</strong> PC-C broadcasts. S2 puts the frame in VLAN 10 (the port's access VLAN) and floods it out every forwarding port that carries VLAN 10.</li>
+      <li><strong>Up the bundle (M5, M6).</strong> S2's root port is Po3; Po1 is its alternate and discards. The frame crosses Po3 tagged VLAN 10, on one of the bundle's cables.</li>
+      <li><strong>The relay (M4, M7).</strong> D1's Vlan10 SVI hears the broadcast, and <code>ip helper-address</code> sends it to R1 as a unicast, giaddr <code>192.168.10.1</code>.</li>
+      <li><strong>The pool (M7).</strong> R1 picks HQ-VLAN10 from the giaddr, and DORA completes: address, mask, gateway <code>192.168.10.1</code>, DNS.</li>
+      <li><strong>The ping (M4).</strong> PC-D is in another subnet, so PC-C ARPs for its gateway, then sends to D1, up Po3 again.</li>
+      <li><strong>The route (M4).</strong> D1 routes from Vlan10 to Vlan30 and sends the packet back <em>down the same Po3</em>, now tagged VLAN 30, and S2 delivers it to PC-D.</li>
+      <li><strong>If D1 fails (M9).</strong> S1 and S2 still switch, but there's no gateway, relay or RA: nothing routes. HSRP's virtual router is the fix.</li>
+    </ol>
+    <div class="teach-note">
+      <span class="label">Ask the room</span>
+      PC-C and PC-D share a switch. Why does the ping travel all the way to D1 and back? <em>(Different VLANs = different broadcast domains and subnets. S2 is Layer 2; only the gateway can move traffic between VLANs.)</em>
+    </div>
+  </section>
+
+  <!-- PATTERNS -->
+  <section id="patterns">
+    <div class="section-head">
+      <p class="kicker">Memory aid</p>
+      <h2>Patterns across the modules</h2>
+      <p>Most of the first half comes down to a handful of ideas that repeat in different forms. Learn the pattern once and you've learned it three times.</p>
+    </div>
+    <table class="spec">
+      <thead><tr><th>Pattern</th><th>Where it shows up</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Someone has to ask.</strong> Two "willing" ends that both wait never connect.</td><td>DTP <code>auto</code>+<code>auto</code> (M3) · PAgP <code>auto</code>+<code>auto</code>, LACP <code>passive</code>+<code>passive</code> (M6)</td></tr>
+        <tr><td><strong>Both ends must match.</strong></td><td>Native VLAN and allowed list (M3) · bundle members and protocol (M6) · HSRP group and version (M9)</td></tr>
+        <tr><td><strong>Lowest wins vs highest wins.</strong></td><td>STP: lowest BID, cost and port ID (M5) · HSRP: highest priority, then highest IP (M9)</td></tr>
+        <tr><td><strong>A gateway is an address, not a box.</strong></td><td>R1 → D1 kept <code>.1</code> (M4) · DHCP's <code>default-router</code> (M7) · HSRP's virtual IP (M9)</td></tr>
+        <tr><td><strong>Broadcasts stop at Layer 3.</strong></td><td>Broadcast domains (M2) · VLANs need a router (M3–4) · DHCP needs a relay (M7)</td></tr>
+        <tr><td><strong>Right command, wrong place.</strong></td><td>IP on a switch port (M1) · settings on a bundle member (M6) · helper on the server-side link (M7) · RA flags on the wrong router (M8)</td></tr>
+        <tr><td><strong>Normal can look broken.</strong></td><td>Trunks missing from <code>show vlan brief</code> (M3) · <code>BLK</code> on a backup port (M5–6) · empty bindings on a stateless server (M8)</td></tr>
+        <tr><td><strong>Waiting vs a handshake.</strong></td><td>802.1D timers, 30–50 s (M5) · Rapid PVST+, about 1 s (M6) · PortFast for hosts (M5)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- NUMBERS -->
+  <section id="numbers">
+    <div class="section-head">
+      <p class="kicker">Memorise</p>
+      <h2>Numbers to know</h2>
+      <p>Exams love a number. These are the ones from Modules 1–9 worth knowing cold.</p>
+    </div>
+    <table class="spec">
+      <thead><tr><th>What</th><th>Value</th><th>Module</th></tr></thead>
+      <tbody>
+        <tr><td>SSH / Telnet port</td><td class="mono">TCP 22 / TCP 23</td><td>1</td></tr>
+        <tr><td>Minimum RSA key for SSH v2</td><td class="mono">768 bits</td><td>1</td></tr>
+        <tr><td>Normal / extended VLAN range</td><td class="mono">1–1005 / 1006–4094</td><td>3</td></tr>
+        <tr><td>802.1Q tag size · VLAN ID field</td><td class="mono">4 bytes · 12 bits</td><td>3</td></tr>
+        <tr><td>Default bridge priority · step</td><td class="mono">32768 (+ VLAN) · 4096</td><td>5</td></tr>
+        <tr><td>STP cost: 10 Gb / 1 Gb / 100 Mb / 10 Mb</td><td class="mono">2 / 4 / 19 / 100</td><td>5</td></tr>
+        <tr><td>Hello / forward delay / max age</td><td class="mono">2 s / 15 s / 20 s</td><td>5</td></tr>
+        <tr><td>802.1D recovery</td><td class="mono">about 30–50 s</td><td>5</td></tr>
+        <tr><td>Active EtherChannel members · LACP total</td><td class="mono">8 · 16 (8 active, 8 standby)</td><td>6</td></tr>
+        <tr><td>DHCPv4 server / client port</td><td class="mono">UDP 67 / UDP 68</td><td>7</td></tr>
+        <tr><td>Lease renewal T1 / T2</td><td class="mono">50% / 87.5%</td><td>7</td></tr>
+        <tr><td>APIPA range</td><td class="mono">169.254.0.0/16</td><td>7</td></tr>
+        <tr><td>All-nodes / all-routers multicast</td><td class="mono">FF02::1 / FF02::2</td><td>8</td></tr>
+        <tr><td>RA interval on IOS</td><td class="mono">200 s</td><td>8</td></tr>
+        <tr><td>DHCPv6 client / server port</td><td class="mono">UDP 546 / UDP 547</td><td>8</td></tr>
+        <tr><td>HSRP default priority · range</td><td class="mono">100 · 0–255</td><td>9</td></tr>
+        <tr><td>HSRP hello / hold</td><td class="mono">3 s / 10 s</td><td>9</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="section-head">
+      <p class="kicker">Check yourself</p>
+      <h2>Warm-up quiz</h2>
+      <p>Fifteen questions across all nine modules. Project it and vote before clicking. Anything you miss tells you which module to reopen.</p>
+    </div>
+    <div id="quizScore"></div>
+    <div id="quizList"></div>
+    <button class="btn" id="resetQuizBtn">Reset quiz</button>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="flashcards">
+    <div class="section-head">
+      <p class="kicker">Study</p>
+      <h2>Flashcards</h2>
+      <p>The terms from Modules 1–9 that come up most. Click to flip. Double-click to mark as known.</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="shuffleBtn">Shuffle</button>
+      <button class="btn" id="resetKnownBtn">Reset progress</button>
+      <span id="cardProgress"></span>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+
+  <!-- NEXT -->
+  <section id="next">
+    <div class="section-head">
+      <p class="kicker">After class</p>
+      <h2>Where to study next</h2>
+      <p>The midterm is the session checkpoints combined. Go through each one and mark anything you can't answer cold.</p>
+    </div>
+    <table class="spec">
+      <thead><tr><th>Modules</th><th>Checkpoint</th><th>Drill</th></tr></thead>
+      <tbody>
+        <tr><td>1–2 · Session 1</td><td><a href="IT141_Session01.html#checkpoint">Checkpoint</a></td><td>—</td></tr>
+        <tr><td>3 · Session 2</td><td><a href="IT141_Session02.html#checkpoint">Checkpoint</a></td><td><a href="IT141_Session02.html#dtpTool">Will it trunk?</a></td></tr>
+        <tr><td>4 · Session 3</td><td><a href="IT141_Session03.html#checkpoint">Checkpoint</a></td><td><a href="IT141_Session03.html#whichdoor">Which door?</a></td></tr>
+        <tr><td>5 · Session 4</td><td><a href="IT141_Session04.html#checkpoint">Checkpoint</a></td><td><a href="IT141_Session04.html#rootdrill">Root election</a></td></tr>
+        <tr><td>6 · Session 5</td><td><a href="IT141_Session05.html#checkpoint">Checkpoint</a></td><td><a href="IT141_Session05.html#bundledrill">Will it bundle?</a></td></tr>
+        <tr><td>7 · Session 6</td><td><a href="IT141_Session06.html#checkpoint">Checkpoint</a></td><td>—</td></tr>
+        <tr><td>8–9 · Session 7</td><td><a href="IT141_Session07.html#checkpoint">Checkpoint</a></td><td><a href="IT141_Session07.html#methoddrill">Which method?</a></td></tr>
+      </tbody>
+    </table>
+    <p>Each session page also has its own flashcards, sample quiz and glossary.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>IT141 · CCNA: Switching, Routing, and Wireless Essentials · Midterm refresher, Modules 1–9.</p>
+    <p class="license-note">© 2026 Zan Dick (<a href="https://github.com/KevinSays/osi-company-switching">KevinSays</a>), Mountwest Community &amp; Technical College · Content: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · Code: <a href="https://github.com/KevinSays/osi-company-switching/blob/main/LICENSE">MIT</a> · Cisco, NetAcad, CCNA and Packet Tracer are trademarks of Cisco; this site is not affiliated with or endorsed by Cisco.</p>
+  </div>
+</footer>
+<button id="backToTop" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+<script>
+const QUIZ = [
+  { q: "A switch boots with no <code>boot system</code> command set. Which image does it load?",
+    choices: ["The newest image by date", "The image named in the startup configuration", "The first executable file it finds in flash", "It stops at the switch: prompt"],
+    correct: 2,
+    explain: "With the BOOT variable empty, the boot loader tries the first executable file it can find in flash. boot system sets the variable." },
+  { q: "<code>crypto key generate rsa</code> fails with \"% Please define a domain-name first.\" What's the fix?",
+    choices: ["ip ssh version 2", "ip domain-name it141.example", "transport input ssh", "username admin secret …"],
+    correct: 1,
+    explain: "The RSA key is named hostname.domain, so the domain name must exist first. The hostname must also not be the default." },
+  { q: "Which device ends a <em>broadcast</em> domain?",
+    choices: ["A router (or, with VLANs, a VLAN boundary)", "A full-duplex switch port", "A hub", "A trunk link"],
+    correct: 0,
+    explain: "Switches flood broadcasts out every port in the VLAN. Only a Layer 3 device stops them; a full-duplex switch port ends a collision domain, not a broadcast domain." },
+  { q: "Two 2960 ports are cabled together, both left at the default <code>dynamic auto</code>. What does the link become?",
+    choices: ["A trunk", "An EtherChannel", "An access link", "Err-disabled"],
+    correct: 2,
+    explain: "Auto waits to be asked. With both ends waiting, nobody asks, and the link stays an access link." },
+  { q: "How big is an 802.1Q tag, and where does it go?",
+    choices: ["12 bits, before the destination MAC", "4 bytes, after the source MAC", "2 bytes, after the type field", "4 bytes, at the end of the frame"],
+    correct: 1,
+    explain: "The 4-byte tag (TPID, priority, CFI, 12-bit VLAN ID) is inserted after the source MAC, and the FCS is recalculated." },
+  { q: "On R1's <code>G0/0/1.30</code>, which command must come before <code>ip address</code>?",
+    choices: ["switchport mode trunk", "no shutdown", "ip routing", "encapsulation dot1Q 30"],
+    correct: 3,
+    explain: "A subinterface won't take an IP address until it knows which VLAN it belongs to." },
+  { q: "D1's SVIs for VLANs 10 and 30 are up/up, and each PC can ping its own gateway, but PCs in VLAN 10 can't reach VLAN 30. What's most likely missing on D1?",
+    choices: ["ip routing", "A trunk to R1", "ip default-gateway", "spanning-tree mode rapid-pvst"],
+    correct: 0,
+    explain: "Without ip routing, a Layer 3 switch answers on its SVIs but doesn't route between them." },
+  { q: "In VLAN 30, a switch with default settings shows which bridge priority?",
+    choices: ["32768", "30", "32798", "4096"],
+    correct: 2,
+    explain: "Default priority 32768 plus the extended system ID, which is the VLAN number: 32768 + 30 = 32798." },
+  { q: "Two links to the root tie on root path cost. What does STP compare next?",
+    choices: ["The receiving switch's port ID", "The sender's bridge ID", "The link speed", "The lowest VLAN number"],
+    correct: 1,
+    explain: "The order is root path cost, then sender bridge ID, then sender port ID. It's always the sender's numbers." },
+  { q: "S1 is set to PAgP <code>desirable</code> and S2 to LACP <code>active</code>. What happens?",
+    choices: ["An LACP bundle forms", "A PAgP bundle forms", "The bundle forms with mode on", "No bundle forms"],
+    correct: 3,
+    explain: "PAgP and LACP never negotiate with each other, whatever the modes." },
+  { q: "Under Rapid PVST+, which port state replaces 802.1D's disabled, blocking and listening?",
+    choices: ["Discarding", "Learning", "Alternate", "Edge"],
+    correct: 0,
+    explain: "RSTP has three states: discarding, learning, forwarding. Alternate is a role and edge is a port type, not states." },
+  { q: "Which two DHCPv4 messages does the client send as broadcasts?",
+    choices: ["Offer and Ack", "Discover and Offer", "Request and Ack", "Discover and Request"],
+    correct: 3,
+    explain: "The client has no address and doesn't know the server, so Discover is a broadcast; Request is a broadcast too, so other servers can withdraw their offers." },
+  { q: "PCs in one VLAN get 169.254 addresses; every other VLAN gets leases from the same server. Where's the likely fault?",
+    choices: ["The DHCP server is down", "No ip helper-address on that VLAN's SVI", "The trunk native VLAN", "STP is blocking the server"],
+    correct: 1,
+    explain: "If other VLANs get leases, the server works. A relay is per interface: a VLAN whose SVI has no helper gets nothing." },
+  { q: "Where does an IPv6 host using <em>stateful</em> DHCPv6 get its default gateway?",
+    choices: ["From the DHCPv6 server's default-router option", "It builds it with EUI-64", "From the router advertisement: the router's link-local address", "From DNS"],
+    correct: 2,
+    explain: "DHCPv6 has no default-router option. Whatever the method, the gateway is the RA's source address." },
+  { q: "D1 has HSRP priority 150 and D2 the default. D1 fails and comes back, but D2 stays active. What's missing on D1?",
+    choices: ["standby 10 preempt", "standby version 2", "A higher priority on D2", "ip routing"],
+    correct: 0,
+    explain: "Without preempt, an active router keeps the role even when a higher-priority router comes back." }
+];
+
+const TERMS = [
+  { t: "802.1Q", d: "The IEEE trunking standard: a 4-byte tag after the source MAC that carries a 12-bit VLAN ID." },
+  { t: "A, O and M flags", d: "RA flags. A=1: build an address with SLAAC. O=1: get other settings (DNS) from a stateless DHCPv6 server. M=1: get the address from a stateful DHCPv6 server." },
+  { t: "Alternate port", d: "A port with a backup path to the root through another switch. It blocks (discards) until the root port fails." },
+  { t: "APIPA", d: "The 169.254.0.0/16 address a Windows client gives itself when no DHCP offer comes back." },
+  { t: "Bridge ID", d: "Priority (default 32768 plus the VLAN number) followed by the MAC address. Lowest wins the root election." },
+  { t: "Broadcast domain", d: "Every device that receives a broadcast from any of the others. Ended only by a Layer 3 device or a VLAN boundary." },
+  { t: "Collision domain", d: "Devices that share a half-duplex segment and can collide. Each full-duplex switch port is its own, with no collisions." },
+  { t: "DORA", d: "Discover, Offer, Request, Ack: the four DHCPv4 messages. Discover and Request are broadcasts." },
+  { t: "DTP", d: "Dynamic Trunking Protocol: Cisco's negotiation of trunk links. The 2960 default is dynamic auto; turn it off with switchport nonegotiate." },
+  { t: "EtherChannel", d: "Several parallel links bundled into one logical port-channel, negotiated by PAgP or LACP. STP sees one link." },
+  { t: "giaddr", d: "The gateway IP address a relay agent writes into a relayed DHCP message. The server uses it to choose the pool and to reply." },
+  { t: "HSRP", d: "Cisco's FHRP: an active and a standby router share a virtual IP and MAC. Default priority 100; hello 3 s, hold 10 s." },
+  { t: "ip helper-address", d: "Makes an interface a DHCP relay agent. It goes on the interface where the clients' broadcasts arrive." },
+  { t: "LACP", d: "IEEE link aggregation protocol. Active asks, passive waits. Works between vendors." },
+  { t: "Native VLAN", d: "The one VLAN that crosses a trunk untagged. Must match at both ends; HQ uses VLAN 900, with no hosts." },
+  { t: "PAgP", d: "Cisco's link aggregation protocol. Desirable asks, auto waits." },
+  { t: "PortFast", d: "Puts a host port straight into forwarding, skipping the STP waiting states. Host ports only." },
+  { t: "Preempt", d: "Lets a higher-priority HSRP router take the active role back after it returns." },
+  { t: "Rapid PVST+", d: "Cisco's per-VLAN version of RSTP (802.1w). Same election as PVST+, failover in about a second." },
+  { t: "Root bridge", d: "The switch with the lowest bridge ID. Every port on it is designated." },
+  { t: "Router advertisement (RA)", d: "An ICMPv6 message from a router to FF02::1 with the LAN prefix and flags. Its source, the router's link-local address, is the hosts' gateway." },
+  { t: "Router-on-a-stick", d: "Inter-VLAN routing over one router interface: a trunk to the switch and one subinterface per VLAN with encapsulation dot1Q." },
+  { t: "SLAAC", d: "Stateless address autoconfiguration: a host builds its own global IPv6 address from the RA's prefix and its own interface ID." },
+  { t: "Store-and-forward", d: "Switching that receives the whole frame and checks its FCS before forwarding, so damaged frames are dropped." },
+  { t: "SVI", d: "Switch virtual interface (interface vlan N): a VLAN's Layer 3 address on a switch, for management or for routing on a Layer 3 switch." },
+  { t: "Trunk", d: "A link that carries more than one VLAN, tagging each frame with 802.1Q except on the native VLAN." }
+];
+</script>
